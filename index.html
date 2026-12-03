@@ -19,6 +19,7 @@
   #chat-launcher, #chat-panel { right: auto; left: 16px; }
   #chat-panel { max-width: calc(100vw - 32px); }
 </style>
+<style>.agentency-access{padding:1rem;border:1px solid #cfc9f1;border-radius:14px;margin-bottom:1.2rem}.agentency-access p{margin:.7rem 0 0;line-height:1.7}.agentency-access button:disabled{opacity:.65;cursor:wait}</style>
 </head>
 <body>
   <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
@@ -111,6 +112,10 @@
 
       <!-- ===================== الشاشة 2: الرئيسية ===================== -->
       <section id="screen-home" class="screen" aria-labelledby="home-title">
+        <div class="agentency-access">
+          <button id="agentency-open" class="btn btn-primary" type="button" disabled>اسأل المعلّم بالذكاء الاصطناعي</button>
+          <p id="agentency-status" role="status" aria-live="polite">جارٍ تجهيز البوت…</p>
+        </div>
         <div class="hero">
           <div class="hero-copy">
             <p class="eyebrow">مشروع مهارات التفكير العليا · الفصل الثالث</p>
@@ -314,6 +319,7 @@
   <script src="ai.js?v=secure1"></script>
   <script src="app.js?v=secure1"></script>
 <script
+  id="agentency-widget-script"
   src="https://agentency.com/js/chatbot-widget.js"
   defer
   data-widget-token="wt_aJyW5HY8AVyglcwAHIR5UnU3GClbakl2CyRSvUmVEmJUORaC"
@@ -322,5 +328,6 @@
   referrerpolicy="strict-origin-when-cross-origin"
   crossorigin="anonymous">
 </script>
+<script src="widget-status.js?v=2"></script>
 </body>
 </html>
