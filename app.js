@@ -1609,8 +1609,10 @@
     $('#btn-settings').addEventListener('click', function () {
       keyInput.value = AI.getKey();
       modelInput.value = AI.getModel();
-      status.textContent = '';
+      status.textContent = AI.usesProxy() ? 'الاتصال الآمن مفعّل. يمكنك اختبار الاتصال مباشرة، ومفتاح صاحب المشروع محفوظ على الخادم.' : '';
       status.className = 'settings-status';
+      keyInput.disabled = AI.usesProxy();
+      modelInput.disabled = AI.usesProxy();
       dialog.showModal();
       keyInput.focus();
     });
@@ -1633,7 +1635,7 @@
       AI.setKey(keyInput.value);
       AI.setModel(modelInput.value);
       status.className = 'settings-status ok';
-      status.textContent = AI.hasKey() ? 'تم حفظ المفتاح في ذاكرة الصفحة فقط. النموذج: ' + AI.getModel() : 'تم الحفظ بدون مفتاح؛ سيعمل الموقع بالوضع الاحتياطي.';
+      status.textContent = AI.usesProxy() ? 'الاتصال الآمن مفعّل.' : AI.hasKey() ? 'تم حفظ المفتاح في ذاكرة الصفحة فقط. النموذج: ' + AI.getModel() : 'تم الحفظ بدون مفتاح؛ سيعمل الموقع بالوضع الاحتياطي.';
     });
 
     $('#btn-test-key').addEventListener('click', async function () {

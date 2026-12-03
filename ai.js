@@ -5,7 +5,8 @@
 
 /* ثوابت قابلة للتعديل */
 var AI_PROVIDER = 'gemini';
-var AI_MODEL = 'gemini-3.5-flash';
+var AI_MODEL = 'gemini-3.8-flash';
+var AI_PROXY_URL = (typeof window !== 'undefined' && window.TEACHER_AI_ENDPOINT) || '';
 var AI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
 var AI_TIMEOUT_MS = 20000;
 
@@ -49,7 +50,7 @@ var AI = (function () {
       return new AIError('المفتاح غير صالح أو لا يملك صلاحية الوصول. تحقق من مفتاح Gemini في الإعدادات.', 'auth', status);
     }
     if (status === 404) {
-      return new AIError('النموذج غير موجود. جرّب تعديل اسم النموذج في إعدادات Gemini (مثل gemini-2.5-flash).', 'model', status);
+      return new AIError('النموذج غير موجود. جرّب تعديل اسم النموذج في إعدادات Gemini (مثل gemini-3.8-flash).', 'model', status);
     }
     if (status === 429) {
       return new AIError('انتهت حصة الاستخدام أو تجاوزت الحد المسموح. انتظر قليلاً ثم حاول مرة أخرى.', 'quota', status);
@@ -100,8 +101,8 @@ var AI = (function () {
   /* ---------- استدعاء النموذج ---------- */
 
   async function callModel(opts) {
-    if (!apiKey) throw new AIError('لم يتم إدخال مفتاح Gemini بعد. افتح الإعدادات وأضف المفتاح.', 'nokey');
-    var url = AI_API_BASE + encodeURIComponent(model) + ':generateContent';
+    if (!apiKey && !AI_PROXY_URL) throw new AIError('لم يتم إدخال مفتاح Gemini بعد. افتح الإعدادات وأضف المفتاح.', 'nokey');
+    var url = AI_PROXY_URL || AI_API_BASE + encodeURIComponent(model) + ':generateContent';
 
     var generationConfig = { maxOutputTokens: opts.maxOutputTokens || 4096 };
     if (opts.schema) {
@@ -121,12 +122,11 @@ var AI = (function () {
     var res;
 
     try {
+      var headers = { 'Content-Type': 'application/json' };
+      if (!AI_PROXY_URL) headers['x-goog-api-key'] = apiKey;
       res = await fetch(url, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey
-        },
+        headers: headers,
         body: JSON.stringify(body),
         signal: controller.signal
       });
@@ -336,8 +336,9 @@ var AI = (function () {
 
   return {
     setKey: function (k) { apiKey = String(k || '').trim(); },
+    usesProxy: function () { return Boolean(AI_PROXY_URL); },
     getKey: function () { return apiKey; },
-    hasKey: function () { return apiKey.length > 0; },
+    hasKey: function () { return Boolean(AI_PROXY_URL || apiKey.length > 0); },
     setModel: function (m) {
       var v = String(m || '').trim();
       model = v || AI_MODEL;
