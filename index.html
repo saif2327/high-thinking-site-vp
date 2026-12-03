@@ -14,6 +14,11 @@
   <!-- KaTeX: يبقى النص مقروءاً لو فشل التحميل -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
   <link rel="stylesheet" href="styles.css">
+<style>
+  /* يبقى مساعد الدروس في الجهة المقابلة للويدجت الخارجي. */
+  #chat-launcher, #chat-panel { right: auto; left: 16px; }
+  #chat-panel { max-width: calc(100vw - 32px); }
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
@@ -308,5 +313,14 @@
   <script src="ai-config.js?v=secure1"></script>
   <script src="ai.js?v=secure1"></script>
   <script src="app.js?v=secure1"></script>
+<script
+  src="https://agentency.com/js/chatbot-widget.js"
+  defer
+  data-widget-token="wt_aJyW5HY8AVyglcwAHIR5UnU3GClbakl2CyRSvUmVEmJUORaC"
+  data-api-base-url="https://api.agentency.com"
+  data-language="default"
+  referrerpolicy="strict-origin-when-cross-origin"
+  crossorigin="anonymous">
+</script>
 </body>
 </html>
