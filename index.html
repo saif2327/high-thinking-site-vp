@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>المعلّم الذكي vp — الأعداد المركبة والقسمة التركيبية</title>
+  <meta name="description" content="موقع تعليمي لمشروع مهارات التفكير العليا: درس الأعداد المركبة ودرس القسمة التركيبية، مع تحليل خطوات الحل بواسطة الذكاء الاصطناعي.">
+  <meta name="theme-color" content="#4b3fd6">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <!-- KaTeX: يبقى النص مقروءاً لو فشل التحميل -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+  <!-- ===================== الشاشة 1: تسجيل الاسم ===================== -->
+  <section id="screen-login" class="login" aria-labelledby="login-title">
+    <div class="login-deco" aria-hidden="true">
+      <span class="deco deco-1" dir="ltr">i² = −1</span>
+      <span class="deco deco-2" dir="ltr">Δ</span>
+      <span class="deco deco-3" dir="ltr">ƒ(x)</span>
+      <span class="deco deco-4" dir="ltr">x − r</span>
+      <span class="deco deco-5" dir="ltr">a + bi</span>
+      <span class="deco-ring"></span>
+    </div>
+
+    <div class="login-card">
+      <div class="login-mark" aria-hidden="true">
+        <span dir="ltr">𝑖</span>
+      </div>
+      <p class="eyebrow">مشروع مهارات التفكير العليا</p>
+      <h1 id="login-title">أهلاً بك في المعلّم الذكي vp</h1>
+      <p class="login-sub">رفيقك في درس الأعداد المركبة والقسمة التركيبية. اكتب خطواتك، ودع المعلّم يسألك بدلاً من أن يجيب.</p>
+
+      <form id="login-form" novalidate>
+        <label class="field-label" for="name-input">اكتب اسمك</label>
+        <input
+          id="name-input"
+          class="text-input"
+          type="text"
+          name="name"
+          maxlength="30"
+          placeholder="مثال: سيف"
+          autocomplete="off"
+          autocapitalize="words"
+          aria-describedby="name-error name-help"
+          required>
+        <p id="name-error" class="field-error" role="alert" hidden></p>
+        <p id="name-help" class="field-help">من 1 إلى 30 حرفاً. يبقى اسمك في هذه الصفحة فقط.</p>
+        <button class="btn btn-primary btn-block" type="submit">ابدأ</button>
+      </form>
+
+      <p class="login-credit">إعداد الطالب: <b>سيف الحربي</b></p>
+    </div>
+  </section>
+
+  <!-- ===================== الموقع بعد التسجيل ===================== -->
+  <div id="site" hidden>
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand-cluster">
+          <div class="brand-text" dir="rtl">
+            <span class="brand-project">المعلّم الذكي vp</span>
+            <span class="brand-owner">سيف الحربي</span>
+          </div>
+
+          <div class="header-actions" dir="rtl">
+            <button id="btn-theme" class="icon-btn" type="button" aria-label="تبديل الوضع الداكن" aria-pressed="false" title="الوضع الداكن/الفاتح">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            <button id="btn-settings" class="icon-btn" type="button" aria-label="إعدادات Gemini" title="إعدادات Gemini">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.6-1.2-2-3.4-1.9.8a7.6 7.6 0 0 0-2.6-1.5L14 3h-4l-.5 2.2a7.6 7.6 0 0 0-2.6 1.5l-1.9-.8-2 3.4 1.6 1.2a7.7 7.7 0 0 0 0 3l-1.6 1.2 2 3.4 1.9-.8a7.6 7.6 0 0 0 2.6 1.5L10 21h4l.5-2.2a7.6 7.6 0 0 0 2.6-1.5l1.9.8 2-3.4-1.6-1.2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            <button id="btn-home" class="icon-btn" type="button" aria-label="الرئيسية" title="الرئيسية" hidden>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                <path d="M3.5 10.5 12 3.5l8.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M5.5 9.5V20h13V9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+            </button>
+
+            <button id="btn-rename" class="icon-btn" type="button" aria-label="تغيير الاسم" title="تغيير الاسم">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                <path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16v4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="m13 7 4 4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+
+      <!-- ===================== الشاشة 2: الرئيسية ===================== -->
+      <section id="screen-home" class="screen" aria-labelledby="home-title">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">مشروع مهارات التفكير العليا · الفصل الثالث</p>
+            <h1 id="home-title">أهلاً <span id="home-name">بك</span></h1>
+            <p class="hero-sub">ثلاث محطات قصيرة: تعلّم الفكرة، اكتب خطواتك، ثم دع المعلّم الذكي vp يسألك سؤالاً يفتح لك الطريق.</p>
+
+            <div class="progress-block">
+              <div class="progress-head">
+                <span>تقدمك العام</span>
+                <span id="progress-label">0 من 9 تمارين</span>
+              </div>
+              <div class="progress-track">
+                <div id="progress-bar" class="progress-fill" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="نسبة التقدم في التمارين"></div>
+              </div>
+            </div>
+
+            <div id="badges" class="badges" aria-live="polite" aria-label="الشارات"></div>
+          </div>
+
+          <div class="hero-art" aria-hidden="true">
+            <div class="art-card art-card-1" dir="ltr">i² = −1</div>
+            <div class="art-card art-card-2" dir="ltr">x − r</div>
+            <div class="art-card art-card-3" dir="ltr">a + bi</div>
+            <div class="art-orbit"></div>
+          </div>
+        </div>
+
+        <div class="cards" id="home-cards">
+          <button class="track-card accent-violet" type="button" data-open="c1">
+            <span class="track-icon" aria-hidden="true" dir="ltr">𝑖</span>
+            <span class="track-label">الدرس الأول</span>
+            <span class="track-title">3-1 الأعداد المركبة</span>
+            <span class="track-desc">الوحدة التخيلية، قوى i، والعمليات الأربع على الأعداد المركبة.</span>
+            <span class="track-cta">ادخل <span aria-hidden="true">←</span></span>
+          </button>
+
+          <button class="track-card accent-mint" type="button" data-open="c2">
+            <span class="track-icon" aria-hidden="true">÷</span>
+            <span class="track-label">الدرس الثاني</span>
+            <span class="track-title">3-4 القسمة التركيبية</span>
+            <span class="track-desc">جدول القسمة، الباقي، ونظرية العامل خطوة بخطوة.</span>
+            <span class="track-cta">ادخل <span aria-hidden="true">←</span></span>
+          </button>
+
+          <button class="track-card accent-amber" type="button" data-open="practice">
+            <span class="track-icon" aria-hidden="true">✦</span>
+            <span class="track-label">المحطة الثالثة</span>
+            <span class="track-title">تدريب على الدرسين ومراجعة</span>
+            <span class="track-desc">تمارين مختلطة، اكتشف الخطأ، بطاقات مراجعة، وحلول عليا.</span>
+            <span class="track-cta">ادخل <span aria-hidden="true">←</span></span>
+          </button>
+        </div>
+
+        <p class="home-foot">كل تقدّمك محفوظ في هذه الصفحة فقط، ويختفي عند تحديثها. لا نجمع أي بيانات.</p>
+      </section>
+
+      <!-- ===================== صفحة الدرس ===================== -->
+      <section id="screen-lesson" class="screen" hidden aria-labelledby="lesson-title">
+        <div class="page-head">
+          <button id="lesson-back" class="btn btn-ghost btn-sm" type="button">
+            <span aria-hidden="true">→</span> الرئيسية
+          </button>
+          <div class="page-head-text">
+            <p class="eyebrow" id="lesson-code">الدرس</p>
+            <h1 id="lesson-title">عنوان الدرس</h1>
+          </div>
+        </div>
+
+        <div class="tablist" role="tablist" aria-label="أقسام الدرس" id="lesson-tabs">
+          <button class="tab is-active" role="tab" id="tabbtn-learn" aria-controls="tab-learn" aria-selected="true" tabindex="0" data-lesson-tab="learn" type="button">تعلّم</button>
+          <button class="tab" role="tab" id="tabbtn-solve" aria-controls="tab-solve" aria-selected="false" tabindex="-1" data-lesson-tab="solve" type="button">حلّ بنفسك</button>
+          <button class="tab" role="tab" id="tabbtn-analyze" aria-controls="tab-analyze" aria-selected="false" tabindex="-1" data-lesson-tab="analyze" type="button">حلّل تفكيري</button>
+          <button class="tab" role="tab" id="tabbtn-calc" aria-controls="tab-calc" aria-selected="false" tabindex="-1" data-lesson-tab="calc" type="button">الحاسبة</button>
+        </div>
+
+        <div class="tab-panel is-active" id="tab-learn" role="tabpanel" aria-labelledby="tabbtn-learn" tabindex="0"></div>
+        <div class="tab-panel" id="tab-solve" role="tabpanel" aria-labelledby="tabbtn-solve" tabindex="0" hidden></div>
+        <div class="tab-panel" id="tab-analyze" role="tabpanel" aria-labelledby="tabbtn-analyze" tabindex="0" hidden></div>
+        <div class="tab-panel" id="tab-calc" role="tabpanel" aria-labelledby="tabbtn-calc" tabindex="0" hidden></div>
+      </section>
+
+      <!-- ===================== صفحة التدريب والمراجعة ===================== -->
+      <section id="screen-practice" class="screen" hidden aria-labelledby="practice-title">
+        <div class="page-head">
+          <button id="practice-back" class="btn btn-ghost btn-sm" type="button">
+            <span aria-hidden="true">→</span> الرئيسية
+          </button>
+          <div class="page-head-text">
+            <p class="eyebrow">المحطة الثالثة</p>
+            <h1 id="practice-title">تدريب على الدرسين ومراجعة</h1>
+          </div>
+        </div>
+
+        <div class="tablist" role="tablist" aria-label="أقسام التدريب" id="practice-tabs">
+          <button class="tab is-active" role="tab" id="ptabbtn-mixed" aria-controls="ptab-mixed" aria-selected="true" tabindex="0" data-practice-tab="mixed" type="button">تدريب مختلط</button>
+          <button class="tab" role="tab" id="ptabbtn-error" aria-controls="ptab-error" aria-selected="false" tabindex="-1" data-practice-tab="error" type="button">اكتشف الخطأ</button>
+          <button class="tab" role="tab" id="ptabbtn-cards" aria-controls="ptab-cards" aria-selected="false" tabindex="-1" data-practice-tab="cards" type="button">بطاقات مراجعة</button>
+          <button class="tab" role="tab" id="ptabbtn-solutions" aria-controls="ptab-solutions" aria-selected="false" tabindex="-1" data-practice-tab="solutions" type="button">حلولي</button>
+        </div>
+
+        <div class="tab-panel is-active" id="ptab-mixed" role="tabpanel" aria-labelledby="ptabbtn-mixed" tabindex="0"></div>
+        <div class="tab-panel" id="ptab-error" role="tabpanel" aria-labelledby="ptabbtn-error" tabindex="0" hidden></div>
+        <div class="tab-panel" id="ptab-cards" role="tabpanel" aria-labelledby="ptabbtn-cards" tabindex="0" hidden></div>
+        <div class="tab-panel" id="ptab-solutions" role="tabpanel" aria-labelledby="ptabbtn-solutions" tabindex="0" hidden></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p><b>المعلّم الذكي vp</b> — مشروع الطالب سيف الحربي لمادة مهارات التفكير العليا.</p>
+      <p>الرياضيات: الفصل الثالث، الدرسان 3-1 و3-4.</p>
+    </footer>
+  </div>
+
+  <!-- ===================== مساعد الشات ===================== -->
+  <button id="chat-launcher" class="chat-launcher" type="button" aria-expanded="false" aria-controls="chat-panel">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+      <path d="M4 5.5h16v10H9l-5 4v-14Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M8.5 9.5h7M8.5 12.5h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <span>اسأل المعلّم</span>
+  </button>
+
+  <aside id="chat-panel" class="chat-panel" hidden aria-labelledby="chat-title" role="dialog" aria-modal="false">
+    <div class="chat-head">
+      <div>
+        <h2 id="chat-title">اسأل المعلّم</h2>
+        <p id="chat-scope" class="chat-scope">الدرسان 3-1 و3-4</p>
+      </div>
+      <button id="chat-close" class="icon-btn" type="button" aria-label="إغلاق المحادثة">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+          <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div id="chat-log" class="chat-log" aria-live="polite">
+      <div class="chat-msg chat-bot">
+        <p>مرحباً. اسألني عن خطوة في حلك، وسأرد بسؤال يساعدك على اكتشاف الطريق. لا أعطيك الجواب النهائي.</p>
+      </div>
+    </div>
+
+    <form id="chat-form" class="chat-form">
+      <label class="field-label" for="chat-suggest">سؤال مقترح</label>
+      <select id="chat-suggest" class="text-input">
+        <option value="">اختر سؤالاً…</option>
+      </select>
+
+      <label class="field-label" for="chat-input">رسالتك</label>
+      <textarea id="chat-input" class="text-input" rows="2" maxlength="600" placeholder="اكتب سؤالك عن الدرسين فقط…"></textarea>
+
+      <div class="chat-actions">
+        <span id="chat-counter" class="chat-counter">المتبقي اليوم: 10</span>
+        <button id="chat-send" class="btn btn-primary btn-sm" type="submit">إرسال</button>
+      </div>
+    </form>
+  </aside>
+
+  <!-- ===================== إعدادات Gemini ===================== -->
+  <dialog id="settings-dialog" class="modal" aria-labelledby="settings-title">
+    <div class="modal-head">
+      <h2 id="settings-title">إعدادات Gemini</h2>
+      <button id="settings-close" class="icon-btn" type="button" aria-label="إغلاق الإعدادات">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+          <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <p class="modal-note">المفتاح يبقى في ذاكرة هذه الصفحة فقط، ولا يُحفظ ولا يُرسل إلى أي جهة غير Google Gemini. لا تضع المفتاح في الكود أو على GitHub.</p>
+
+    <label class="field-label" for="settings-key">مفتاح Gemini API</label>
+    <div class="key-row">
+      <input id="settings-key" class="text-input" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…">
+      <button id="toggle-key" class="btn btn-ghost btn-sm" type="button" aria-pressed="false">إظهار</button>
+    </div>
+
+    <label class="field-label" for="settings-model">اسم النموذج</label>
+    <input id="settings-model" class="text-input" type="text" autocomplete="off" spellcheck="false" dir="ltr">
+    <p class="field-help">إن ظهر خطأ «النموذج غير موجود»، عدّل الاسم هنا ثم اضغط حفظ. الافتراضي: <span dir="ltr">gemini-3.5-flash</span>.</p>
+
+    <div class="modal-actions">
+      <button id="btn-save-settings" class="btn btn-primary" type="button">حفظ</button>
+      <button id="btn-test-key" class="btn btn-ghost" type="button">اختبار المفتاح</button>
+    </div>
+
+    <p id="settings-status" class="settings-status" role="status" aria-live="polite"></p>
+    <p class="fineprint">بدون مفتاح يعمل الموقع في وضع احتياطي: يقارن إجابتك النهائية بالحل المخزن ويعطيك تلميحاً، دون درجة تخمينية.</p>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <noscript>
+    <p class="noscript">هذا الموقع يحتاج تفعيل JavaScript في المتصفح.</p>
+  </noscript>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script src="content.js"></script>
+  <script src="math.js"></script>
+  <script src="ai.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
