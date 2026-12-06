@@ -11,7 +11,7 @@
   var ready = false;
   var pending = null;
   var trigger = null;
-  var offline = 'تعذّر الاتصال بعادل الآن. تقدر تستخدم مساعد الدرس في أسفل الموقع مؤقتًا.';
+  var offline = 'تعذّر الاتصال بعادل الآن. جرّب تحديث الصفحة بعد قليل.';
 
   function update(message) {
     status.textContent = message;

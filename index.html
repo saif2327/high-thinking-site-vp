@@ -14,11 +14,6 @@
   <!-- KaTeX: يبقى النص مقروءاً لو فشل التحميل -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
   <link rel="stylesheet" href="styles.css">
-<style>
-  /* يبقى مساعد الدروس في الجهة المقابلة للويدجت الخارجي. */
-  #chat-launcher, #chat-panel { right: auto; left: 16px; }
-  #chat-panel { max-width: calc(100vw - 32px); }
-</style>
 <link rel="stylesheet" href="adel-chat.css?v=1">
 <style>
   .teacher-credit {font-weight:700}
@@ -233,50 +228,6 @@
     </footer>
   </div>
 
-  <!-- ===================== مساعد الشات ===================== -->
-  <button id="chat-launcher" class="chat-launcher" type="button" aria-expanded="false" aria-controls="chat-panel">
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-      <path d="M4 5.5h16v10H9l-5 4v-14Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M8.5 9.5h7M8.5 12.5h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-    </svg>
-    <span>اسأل المعلّم</span>
-  </button>
-
-  <aside id="chat-panel" class="chat-panel" hidden aria-labelledby="chat-title" role="dialog" aria-modal="false">
-    <div class="chat-head">
-      <div>
-        <h2 id="chat-title">اسأل المعلّم</h2>
-        <p id="chat-scope" class="chat-scope">الدرسان 3-1 و3-4</p>
-      </div>
-      <button id="chat-close" class="icon-btn" type="button" aria-label="إغلاق المحادثة">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-          <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-      </button>
-    </div>
-
-    <div id="chat-log" class="chat-log" aria-live="polite">
-      <div class="chat-msg chat-bot">
-        <p>مرحباً. اسألني عن خطوة في حلك، وسأرد بسؤال يساعدك على اكتشاف الطريق. لا أعطيك الجواب النهائي.</p>
-      </div>
-    </div>
-
-    <form id="chat-form" class="chat-form">
-      <label class="field-label" for="chat-suggest">سؤال مقترح</label>
-      <select id="chat-suggest" class="text-input">
-        <option value="">اختر سؤالاً…</option>
-      </select>
-
-      <label class="field-label" for="chat-input">رسالتك</label>
-      <textarea id="chat-input" class="text-input" rows="2" maxlength="600" placeholder="اكتب سؤالك عن الدرسين فقط…"></textarea>
-
-      <div class="chat-actions">
-        <span id="chat-counter" class="chat-counter">المتبقي اليوم: 10</span>
-        <button id="chat-send" class="btn btn-primary btn-sm" type="submit">إرسال</button>
-      </div>
-    </form>
-  </aside>
-
   <!-- ===================== إعدادات Gemini ===================== -->
   <dialog id="settings-dialog" class="modal" aria-labelledby="settings-title">
     <div class="modal-head">
@@ -320,7 +271,7 @@
   <script src="math.js"></script>
   <script src="ai-config.js?v=secure1"></script>
   <script src="ai.js?v=secure1"></script>
-  <script src="app.js?v=secure1"></script>
+  <script src="app.js?v=adel-only"></script>
 <script
   id="agentency-widget-script"
   src="https://agentency.com/js/chatbot-widget.js"
@@ -351,6 +302,6 @@
     </div>
   </form>
 </dialog>
-<script src="widget-status.js?v=adel1"></script>
+<script src="widget-status.js?v=adel-only"></script>
 </body>
 </html>

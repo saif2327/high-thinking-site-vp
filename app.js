@@ -70,7 +70,6 @@
     analyses: {},
     completed: new Set(),
     attempted: new Set(),
-    chatUsed: 0,
     theme: 'light'
   };
 
@@ -178,9 +177,6 @@
     });
     $('#btn-home').hidden = name === 'home';
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (name !== 'lesson') {
-      // لا نغيّر الدرس الحالي حتى يبقى سياق الشات
-    }
   }
 
   function goHome() {
@@ -1488,117 +1484,6 @@
     renderMathIn(el);
   }
 
-  /* ---------- الشات ---------- */
-  function initChat() {
-    var launcher = $('#chat-launcher');
-    var panel = $('#chat-panel');
-    var form = $('#chat-form');
-    var input = $('#chat-input');
-    var suggest = $('#chat-suggest');
-
-    launcher.addEventListener('click', function () {
-      var open = panel.hidden;
-      panel.hidden = !open;
-      launcher.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open) {
-        populateChatSuggestions();
-        input.focus();
-      }
-    });
-
-    $('#chat-close').addEventListener('click', function () {
-      panel.hidden = true;
-      launcher.setAttribute('aria-expanded', 'false');
-      launcher.focus();
-    });
-
-    suggest.addEventListener('change', function () {
-      if (suggest.value) input.value = suggest.value;
-      input.focus();
-    });
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      sendChat();
-    });
-  }
-
-  function chatLesson() {
-    if (state.screen === 'lesson' && state.lessonId) return CONTENT.lessons[state.lessonId];
-    return null;
-  }
-
-  function populateChatSuggestions() {
-    var L = chatLesson();
-    var list = [];
-    if (L) {
-      list = L.chatQuestions;
-      $('#chat-scope').textContent = 'الدرس الحالي: ' + L.code + ' ' + L.name;
-    } else {
-      list = CONTENT.lessons.c1.chatQuestions.slice(0, 2).concat(CONTENT.lessons.c2.chatQuestions.slice(0, 2));
-      $('#chat-scope').textContent = 'الدرسان 3-1 و3-4';
-    }
-    $('#chat-suggest').innerHTML = '<option value="">اختر سؤالاً…</option>' +
-      list.map(function (q) { return '<option value="' + esc(q) + '">' + esc(q) + '</option>'; }).join('');
-    updateChatCounter();
-  }
-
-  function updateChatCounter() {
-    var left = Math.max(0, 10 - state.chatUsed);
-    $('#chat-counter').textContent = left ? 'المتبقي اليوم: ' + left : 'انتهى حد اليوم (10 رسائل)';
-    $('#chat-send').disabled = left === 0;
-    $('#chat-input').disabled = left === 0;
-  }
-
-  function appendChat(text, who) {
-    var log = $('#chat-log');
-    var div = document.createElement('div');
-    div.className = 'chat-msg ' + (who === 'user' ? 'chat-user' : 'chat-bot');
-    var p = document.createElement('p');
-    p.textContent = text;
-    div.appendChild(p);
-    log.appendChild(div);
-    log.scrollTop = log.scrollHeight;
-  }
-
-  async function sendChat() {
-    if (state.chatUsed >= 10) { toast('انتهى حد الرسائل اليومي (10 رسائل).'); return; }
-    var input = $('#chat-input');
-    var msg = input.value.trim();
-    if (!msg) { toast('اكتب رسالتك أولاً.'); input.focus(); return; }
-
-    appendChat(msg, 'user');
-    state.chatUsed++;
-    updateChatCounter();
-    input.value = '';
-
-    var L = chatLesson();
-    var reply = '';
-    var btn = $('#chat-send');
-    setButtonLoading(btn, true, 'يفكر…');
-
-    if (AI.hasKey()) {
-      try {
-        var res = await AI.chat({
-          lessonTitle: L ? (L.code + ' ' + L.name) : 'الدرسان 3-1 و3-4',
-          suggested: $('#chat-suggest').value,
-          message: msg
-        });
-        reply = res.reply;
-      } catch (err) {
-        toast(err && err.message ? err.message : 'تعذّر الوصول إلى المعلّم.', 'bad');
-      }
-    }
-
-    if (!reply) {
-      reply = L ? CONTENT.chatFallback[L.id] : CONTENT.chatFallback.general;
-    }
-
-    setButtonLoading(btn, false);
-    appendChat(reply, 'bot');
-    updateChatCounter();
-  }
-
   /* ---------- الإعدادات ---------- */
   function initSettings() {
     var dialog = $('#settings-dialog');
@@ -1720,7 +1605,6 @@
     initHome();
     initHeader();
     initTabKeys();
-    initChat();
     initSettings();
     renderProgress();
     renderBadges();
