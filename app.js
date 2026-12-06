@@ -59,7 +59,9 @@
   }
 
   /* ---------- الحالة ---------- */
-  var TOTAL_EXERCISES = 9;
+  var TOTAL_EXERCISES = Object.values(CONTENT.lessons).reduce(function (total, lesson) {
+    return total + lesson.exercises.length;
+  }, 0);
   var state = {
     name: '',
     screen: 'login',
@@ -578,9 +580,14 @@
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         btn.textContent = open ? 'إخفاء التلميح' : 'تلميح';
       } else if (act === 'analyze') {
-        analyzeExercise(id, btn);
+        analyzeExercise(id);
       }
     });
+  }
+
+  function drawingButton(id, question) {
+    return '<button class="btn drawing-open" type="button" aria-haspopup="dialog" data-drawing-id="' +
+      esc(id) + '" data-drawing-question="' + esc(question) + '">افتح وضع الحل والرسم</button>';
   }
 
   function exerciseCardHtml(ex) {
@@ -589,6 +596,7 @@
       '<div class="exercise-head"><span class="pill">' + esc(ex.label || ('تمرين ' + ex.num)) + '</span>' +
         '<span class="pill pill-mint">' + esc(kindLabel(ex.kind)) + '</span></div>' +
       '<div class="math-block">' + mathSpan(ex.promptTex, ex.prompt) + '</div>' +
+      drawingButton(ex.id, ex.prompt || texToPlain(ex.promptTex)) +
       '<div class="field-row">' +
         '<label class="field-label" for="steps-' + esc(ex.id) + '">خطوات حلك <span class="field-help" style="display:inline;font-weight:400">(كل خطوة في سطر)</span></label>' +
         '<textarea id="steps-' + esc(ex.id) + '" class="text-input" data-role="steps" rows="4" placeholder="مثال: حددت الجزء الحقيقي...&#10;جمعت...">' + esc(draft.steps) + '</textarea>' +
@@ -599,7 +607,7 @@
       '</div>' +
       '<div class="ex-actions">' +
         '<button class="btn btn-ghost btn-sm" type="button" data-act="hint" aria-expanded="false" aria-controls="hint-' + esc(ex.id) + '">تلميح</button>' +
-        '<button class="btn btn-primary btn-sm" type="button" data-act="analyze">حلّل تفكيري</button>' +
+        '<button class="btn btn-primary btn-sm" type="button" data-act="analyze">تحقق من إجابتي</button>' +
       '</div>' +
       '<div class="hint-box" id="hint-' + esc(ex.id) + '" hidden>' + esc(ex.hint) + '</div>' +
     '</article>';
@@ -607,26 +615,12 @@
 
   function kindLabel(kind) {
     var map = {
-      add: 'جمع', sub: 'طرح', mul: 'ضرب', power: 'قوى i', equation: 'معادلة', synth: 'قسمة تركيبية'
+      add: 'جمع', div: 'قسمة بالمرافق', equality: 'تساوي عددين مركبين', sub: 'طرح', mul: 'ضرب', power: 'قوى i', equation: 'معادلة', synth: 'قسمة تركيبية'
     };
     return map[kind] || 'تمرين';
   }
 
-  // منع أي تسريب للإجابة النهائية داخل نص التحليل
-  function guardAgainstLeak(result, ex) {
-    if (!result || result.mode !== 'ai') return result;
-    var answers = (ex.accepts || []).map(function (a) { return MathKit.normalizeAnswer(a); })
-      .filter(function (a) { return a && a.length >= 2 && a !== 'i'; });
-    function leaks(text) {
-      var t = MathKit.normalizeAnswer(text);
-      return answers.some(function (a) { return t.indexOf(a) !== -1; });
-    }
-    if (result.question && leaks(result.question)) result.question = ex.hint;
-    if (result.step && leaks(result.step)) result.step = 'راجع هذه الخطوة بعناية: هل طبّقت القاعدة المناسبة؟';
-    return result;
-  }
-
-  async function analyzeExercise(id, btn) {
+  function analyzeExercise(id) {
     var found = findExercise(id);
     if (!found) return;
     var ex = found.exercise;
@@ -638,45 +632,21 @@
     getDraft(id).steps = steps;
     getDraft(id).answer = answer;
 
-    if (!steps && !answer) {
-      toast('اكتب خطواتك أو إجابتك أولاً، ثم اطلب التحليل.');
-      $('[data-role="steps"]', card).focus();
+    if (!answer) {
+      toast('اكتب إجابتك النهائية للتحقق منها.');
+      $('[data-role="answer"]', card).focus();
       return;
     }
 
     markAttempted(id);
-    setButtonLoading(btn, true, 'جارٍ التحليل…');
-    var result = null;
-
-    if (AI.hasKey()) {
-      try {
-        result = await AI.analyze({
-          lessonTitle: L.cardTitle,
-          exercisePrompt: ex.prompt,
-          steps: steps,
-          finalAnswer: answer
-        });
-        result = guardAgainstLeak(result, ex);
-      } catch (err) {
-        toast(err && err.message ? err.message : 'تعذّر التحليل. سنستخدم الوضع الاحتياطي.', 'bad');
-      }
-    }
-
-    if (!result) {
-      var ok = MathKit.answerMatches(answer, ex.accepts);
-      result = {
-        mode: 'fallback',
-        verdict: ok,
-        hint: ok ? 'إجابتك النهائية مطابقة للحل المخزن. راجع خطواتك لتتأكد من التسلسل.' : 'إجابتك النهائية لا تطابق الحل المخزن. أعد حساب الجزء الذي تشك فيه ثم قارن مرة أخرى.',
-        question: ex.hint
-      };
-      if (ok) markCompleted(id);
-    } else if (result.score >= 7) {
-      markCompleted(id);
-    }
-
-    state.analyses[id] = result;
-    setButtonLoading(btn, false);
+    var ok = MathKit.answerMatches(answer, ex.accepts);
+    state.analyses[id] = {
+      mode: 'fallback',
+      verdict: ok,
+      hint: ok ? 'إجابتك النهائية مطابقة للحل المخزن. راجع خطواتك لتتأكد من التسلسل.' : 'إجابتك النهائية لا تطابق الحل المخزن. أعد حساب الجزء الذي تشك فيه ثم قارن مرة أخرى.',
+      question: ex.hint
+    };
+    if (ok) markCompleted(id);
     switchLessonTab('analyze');
     renderAnalyze(L, id);
   }
@@ -684,16 +654,32 @@
   /* ---------- تبويب حلّل تفكيري ---------- */
   function adelEvaluationForm(item, question, isSolution) {
     var fieldId = 'adel-answer-' + item.id;
+    var compare = item.id === 'sol-1' || item.id === 'sol-4';
+    var label = compare ? 'اكتب حلك: مين الصح؟ وليش؟' : 'اكتب حلك';
     var draft = getDraft(item.id);
     var value = state.adelDrafts[item.id] ?? (isSolution ? '' : [draft.steps, draft.answer].filter(Boolean).join('\n'));
     return '<form class="adel-evaluation panel" data-adel-item="' + esc(item.id) + '" data-adel-question="' + esc(question) + '">' +
-      '<label class="field-label" for="' + esc(fieldId) + '">اكتب حلك وخطواتك</label>' +
+      drawingButton(item.id, question) +
+      '<label class="field-label" for="' + esc(fieldId) + '">' + label + '</label>' +
       '<div class="adel-evaluation-row"><textarea class="text-input" id="' + esc(fieldId) +
         '" name="solution" rows="3" maxlength="1200" required dir="auto">' + esc(value) + '</textarea>' +
-      '<button class="btn btn-primary" type="submit">قيّم حلي مع عادل</button></div></form>';
+      '<button class="btn btn-primary" type="submit">أرسل لعادل</button></div><p class="field-help">يُرسل نص السؤال وحلك المكتوب إلى خدمة الدردشة Agentency.</p></form>';
   }
 
   function initAdelEvaluation() {
+    document.addEventListener('click', function (event) {
+      var summary = event.target.closest('.reference-solution > summary');
+      if (!summary || summary.parentElement.open) return;
+      var form = summary.parentElement.parentElement.querySelector('[data-adel-item]');
+      if (!form || !['sol-1', 'sol-4'].includes(form.dataset.adelItem)) return;
+      var field = form.elements.namedItem('solution');
+      var attempt = field.value.trim();
+      var names = form.dataset.adelItem === 'sol-1' ? /صفاء|منال/ : /خليفة|جمال/;
+      if (names.test(attempt) && attempt.replace(names, '').trim().length >= 3) return;
+      event.preventDefault();
+      toast('اكتب اسم الشخص اللي اخترته وسبب اختيارك أولًا.');
+      field.focus();
+    });
     document.addEventListener('input', function (event) {
       var field = event.target;
       if (field.name !== 'solution') return;
@@ -744,7 +730,7 @@
       resultHtml = '<div class="result-card"><div class="empty-state">' +
         '<span class="empty-icon" aria-hidden="true">✎</span>' +
         '<p>لم تحلل التمرين ' + esc(ex.num) + ' بعد.</p>' +
-        '<p class="field-help">اكتب خطواتك في تبويب «حلّ بنفسك» ثم اضغط «حلّل تفكيري».</p>' +
+        '<p class="field-help">اكتب خطواتك هنا وأرسلها لعادل، أو تحقّق من إجابتك النهائية في تبويب «حلّ بنفسك».</p>' +
         '<div class="result-actions" style="justify-content:center">' +
           '<button class="btn btn-primary btn-sm" type="button" data-goto-solve="' + esc(chosen) + '">اذهب إلى حلّ بنفسك</button>' +
         '</div></div></div>';
@@ -1220,7 +1206,7 @@
         markAttempted(id);
         if (MathKit.answerMatches(val, f.exercise.accepts)) {
           fb.className = 'practice-feedback ok';
-          fb.textContent = 'إجابة صحيحة. جرّب كتابة الخطوات في تبويب «حلّ بنفسك» لتحليل أعمق.';
+          fb.textContent = 'إجابة صحيحة. أرسل خطواتك إلى عادل إذا أردت تقييمها.';
           markCompleted(id);
         } else {
           fb.className = 'practice-feedback bad';
@@ -1517,7 +1503,8 @@
               (s.questionTex ? ' <span class="math" dir="ltr" data-tex="' + esc(s.questionTex) + '">' + esc(texToPlain(s.questionTex)) + '</span>' : '') +
             '</div>' +
             adelEvaluationForm(s, s.tag + '، ' + s.question + (s.questionTex ? ' ' + texToPlain(s.questionTex) : ''), true) +
-            '<details><summary>عرض الحل المرجعي</summary><ol class="numbered">' + s.steps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join('') + '</ol>' +
+            (s.id === 'sol-1' || s.id === 'sol-4' ? '<p class="field-help">حدّد مين الصح واكتب السبب قبل عرض الحل.</p>' : '') +
+            '<details class="reference-solution"><summary>عرض الحل المرجعي</summary><ol class="numbered">' + s.steps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join('') + '</ol>' +
             '<div class="solution-answer">الجواب: ' + esc(s.answer) + '</div></details>' +
           '</div></details>';
       }).join('') + '</div>';

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>المعلّم الذكي | الأعداد المركبة والقسمة التركيبية</title>
+  <title>المعلّم الذكي | الأعداد المركبة وقسمة كثيرات الحدود</title>
   <meta name="description" content="موقع تعليمي لمشروع مهارات التفكير العليا: درس الأعداد المركبة ودرس القسمة التركيبية، مع تحليل خطوات الحل بواسطة الذكاء الاصطناعي.">
   <meta name="theme-color" content="#4b3fd6">
 
@@ -22,9 +22,14 @@
 </style>
 <style>
 .adel-evaluation{margin-block:1rem}
+.math[dir="ltr"],.math-block,[data-tex][dir="ltr"]{direction:ltr;unicode-bidi:isolate}
+.math-block{overflow-x:auto}
+#adel-service[hidden]{display:none!important}
+.adel-service-fallback{position:absolute;inset:68px 0 90px;width:100%;height:calc(100% - 158px);border:0;background:white;z-index:2}
 .adel-evaluation-row{display:flex;align-items:flex-start;gap:.65rem;flex-wrap:wrap}
 .adel-evaluation-row textarea{flex:1 1 220px;min-width:0}
 </style>
+<link rel="stylesheet" href="drawing.css?v=2">
 </head>
 <body>
   <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
@@ -47,7 +52,7 @@
       </div>
       <p class="eyebrow">مشروع مهارات التفكير العليا</p>
       <h1 id="login-title">أهلاً بك في المعلّم الذكي</h1>
-      <p class="login-sub">رفيقك في درس الأعداد المركبة والقسمة التركيبية. اكتب خطواتك، ودع المعلّم يسألك بدلاً من أن يجيب.</p>
+      <p class="login-sub">رفيقك في درس الأعداد المركبة وقسمة كثيرات الحدود. اكتب خطواتك، ودع المعلّم يسألك بدلاً من أن يجيب.</p>
 
       <form id="login-form" novalidate>
         <label class="field-label" for="name-input">اكتب اسمك</label>
@@ -111,7 +116,7 @@
 
       <!-- ===================== الشاشة 2: الرئيسية ===================== -->
       <section id="screen-home" class="screen" aria-labelledby="home-title">
-        <button class="btn btn-primary adel-home" type="button" data-adel-open>اسأل عادل</button>
+
         <div class="hero">
           <div class="hero-copy">
             <p class="eyebrow">مشروع مهارات التفكير العليا · الفصل الثالث</p>
@@ -121,7 +126,7 @@
             <div class="progress-block">
               <div class="progress-head">
                 <span>تقدمك العام</span>
-                <span id="progress-label">0 من 9 تمارين</span>
+                <span id="progress-label">جارٍ حساب التقدم</span>
               </div>
               <div class="progress-track">
                 <div id="progress-bar" class="progress-fill" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="نسبة التقدم في التمارين"></div>
@@ -151,7 +156,7 @@
           <button class="track-card accent-mint" type="button" data-open="c2">
             <span class="track-icon" aria-hidden="true">÷</span>
             <span class="track-label">الدرس الثاني</span>
-            <span class="track-title">3-4 القسمة التركيبية</span>
+            <span class="track-title">3-4 قسمة كثيرات الحدود</span>
             <span class="track-desc">جدول القسمة، الباقي، ونظرية العامل خطوة بخطوة.</span>
             <span class="track-cta">ادخل <span aria-hidden="true">←</span></span>
           </button>
@@ -179,6 +184,11 @@
             <h1 id="lesson-title">عنوان الدرس</h1>
           </div>
         </div>
+
+        <button class="btn drawing-open drawing-lesson-open" type="button"
+          aria-haspopup="dialog" aria-controls="drawing-dialog" data-drawing-id="lesson">
+          ارسم على الشاشة
+        </button>
 
         <div class="tablist" role="tablist" aria-label="أقسام الدرس" id="lesson-tabs">
           <button class="tab is-active" role="tab" id="tabbtn-learn" aria-controls="tab-learn" aria-selected="true" tabindex="0" data-lesson-tab="learn" type="button">تعلّم</button>
@@ -233,21 +243,11 @@
   </noscript>
 
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
-  <script src="content.js"></script>
+  <script src="content.js?v=curriculum1"></script>
   <script src="math.js"></script>
   <script src="ai-config.js?v=secure1"></script>
   <script src="ai.js?v=secure1"></script>
-  <script src="app.js?v=adel-eval"></script>
-<script
-  id="agentency-widget-script"
-  src="https://agentency.com/js/chatbot-widget.js"
-  defer
-  data-widget-token="wt_aJyW5HY8AVyglcwAHIR5UnU3GClbakl2CyRSvUmVEmJUORaC"
-  data-api-base-url="https://api.agentency.com"
-  data-language="default"
-  referrerpolicy="strict-origin-when-cross-origin"
-  crossorigin="anonymous">
-</script>
+  <script src="app.js?v=curriculum1"></script>
 
 <button class="adel-fab" type="button" data-adel-open aria-controls="adel-chat">اسأل عادل <span aria-hidden="true">✦</span></button>
 <dialog id="adel-chat" class="adel-chat" dir="rtl" aria-labelledby="adel-title">
@@ -260,6 +260,7 @@
     <p class="adel-reply" dir="auto">أهلًا! أنا عادل. اسألني عن فكرة أو أرسل خطوات حلك، وبأساعدك تكتشف الخطوة التالية.</p>
   </div>
   <div class="adel-suggestions" id="adel-suggestions" aria-label="أسئلة مقترحة"></div>
+  <iframe id="adel-service" src="adel-service.html" title="خدمة محادثة عادل" hidden></iframe>
   <form id="adel-form">
     <p id="adel-status" role="status"></p>
     <div class="adel-compose">
@@ -268,6 +269,23 @@
     </div>
   </form>
 </dialog>
-<script src="widget-status.js?v=adel-eval"></script>
+<script src="widget-status.js?v=curriculum1"></script>
+<dialog id="drawing-dialog" class="drawing-dialog" dir="rtl" aria-labelledby="drawing-title">
+  <header class="drawing-header">
+    <h2 id="drawing-title">وضع الحل والرسم</h2>
+    <form method="dialog"><button class="btn btn-primary" type="submit">حفظ والرجوع</button></form>
+  </header>
+  <p id="drawing-question" dir="auto"></p>
+  <div class="drawing-tools" role="group" aria-label="أدوات الرسم">
+    <button type="button" data-drawing-tool="#171717" aria-pressed="true"><span style="--ink:#171717" aria-hidden="true"></span>أسود</button>
+    <button type="button" data-drawing-tool="#1456bf" aria-pressed="false"><span style="--ink:#1456bf" aria-hidden="true"></span>أزرق</button>
+    <button type="button" data-drawing-tool="#c52938" aria-pressed="false"><span style="--ink:#c52938" aria-hidden="true"></span>أحمر</button>
+    <button type="button" data-drawing-tool="eraser" aria-pressed="false">ممحاة</button>
+    <button type="button" id="drawing-undo" disabled>تراجع</button>
+  </div>
+  <p class="drawing-note">ارسم بالماوس أو باللمس. تُحفظ اللوحة في هذه الجلسة.</p>
+  <canvas id="drawing-canvas" width="1200" height="850" aria-label="مساحة كتابة ورسم خطوات الحل"></canvas>
+</dialog>
+<script src="drawing.js?v=2"></script>
 </body>
 </html>

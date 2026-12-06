@@ -7,7 +7,8 @@
   var status = id('adel-status');
   var log = id('adel-log');
   var suggestions = id('adel-suggestions');
-  var script = id('agentency-widget-script');
+  var service = id('adel-service');
+  var serviceWindow;
   var ready = false;
   var pending = null;
   var trigger = null;
@@ -81,70 +82,92 @@
   dialog.addEventListener('close', function () {
     if (trigger) trigger.focus();
   });
-  window.addEventListener('agentency:ready', mounted);
-  window.addEventListener('agentency:destroy', function () {
+
+  function destroyed() {
     ready = false;
     if (pending) finish(offline, true);
     else update(offline);
-  });
-  script.addEventListener('load', function () {
-    if (typeof window.AgentencyWidget?.ready === 'function') window.AgentencyWidget.ready(mounted);
-  });
-  script.addEventListener('error', function () {if (!ready) update(offline);});
+  }
+  function initService() {
+    serviceWindow = service.contentWindow;
+    try {
+      if (!serviceWindow || serviceWindow.document.URL === 'about:blank' || serviceWindow.document.readyState !== 'complete') return;
+    } catch (error) {update(offline);return;}
+    serviceWindow.addEventListener('agentency:ready', mounted);
+    serviceWindow.addEventListener('agentency:destroy', destroyed);
+    serviceWindow.addEventListener('agentency:message:received', received);
+    serviceWindow.addEventListener('agentency:error', serviceError);
+    serviceWindow.AgentencyWidget?.ready?.(mounted);
+  }
+  service.addEventListener('load', initService);
   setTimeout(function () {if (!ready) update(offline);}, 12000);
   update('جارٍ الاتصال بعادل…');
 
-  window.addEventListener('agentency:message:received', function (event) {
+  function received(event) {
     if (!pending || typeof event.detail?.text !== 'string' || !event.detail.text.trim()) return;
     append(event.detail.text, 'reply');
     finish('', false);
-  });
-  window.addEventListener('agentency:error', function (event) {
+  }
+  function serviceError(event) {
     var type = event.detail?.type;
     finish(type === 'rateLimited' || type === 'quotaExhausted'
       ? 'بلغت المحادثة حد الاستخدام. جرّب لاحقًا.'
-      : 'تعذّر الحصول على رد. سؤالك محفوظ في خانة الكتابة.', true);
-  });
-  async function sendToAdel(question, prompt, restoreComposer) {
-    if (pending) {update('انتظر رد عادل على الرسالة الأولى، ثم أعد الإرسال.');return;}
-    if (!ready || !window.AgentencyWidget) {update('دردشة عادل غير جاهزة الآن. حاول الإرسال مرة أخرى بعد قليل.');return;}
-    if (prompt.length > 2000) {update('الحل طويل جدًا. اختصره ثم أعد الإرسال.');return;}
-    var widget = window.AgentencyWidget;
+      : 'تعذّر الحصول على رد. بإمكانك إعادة إرسال رسالتك.', true);
+  }
+  initService();
+  async function sendToAdel(text, prompt, restoreComposer) {
+    var widget = serviceWindow?.AgentencyWidget;
+    if (pending) {update('انتظر رد عادل قبل إرسال سؤال آخر.');return;}
+    if (!ready || !widget) {update(offline);return;}
+    if (typeof widget.sendMessage !== 'function') {
+      if (typeof widget.open === 'function') {
+        var fallbackNote = typeof widget.prefill === 'function'
+          ? 'راجع الرسالة المجهّزة واضغط إرسال في نافذة عادل.'
+          : 'انسخ الرسالة من خانة الكتابة، ثم الصقها في نافذة عادل واضغط إرسال.';
+        if (typeof widget.prefill !== 'function') input.value = prompt;
+        update(fallbackNote);
+        service.hidden = false;
+        service.classList.add('adel-service-fallback');
+        if (typeof widget.prefill === 'function') widget.prefill(prompt);
+        else widget.open();
+      } else {
+        update('تعذّر فتح خدمة الدردشة. بقي الحل محفوظًا في خانة الكتابة.');
+      }
+      return;
+    }
+    if (prompt.length > 2000) {update('اختصر الحل ثم أعد الإرسال.');return;}
     var request = {
-      text: question,
+      text: text,
       restoreComposer: restoreComposer,
-      bubble: append(question, 'user'),
-      timer: setTimeout(function () {
-        finish('تأخّر الرد. حاول مرة أخرى بعد قليل.', true);
-      }, 45000)
+      bubble: append(text, 'user'),
+      timer: setTimeout(function () {finish('تأخّر الرد. أعد المحاولة بعد قليل.', true);}, 45000)
     };
     pending = request;
     if (restoreComposer) input.value = '';
-    update('عادل يكتب…');
+    update('جارٍ الإرسال إلى عادل…');
     try {
-      if (!await widget.sendMessage(prompt, {open: false}) && pending === request) {
-        finish('تعذّر إرسال السؤال الآن. حاول مرة أخرى.', true);
+      var accepted = await widget.sendMessage(prompt, {open: false});
+      if (pending === request) {
+        if (accepted) update('عادل يكتب…');
+        else finish('تعذّر إرسال السؤال الآن. حاول مرة أخرى.', true);
       }
     } catch (error) {
       if (pending === request) finish('انقطع الاتصال. حاول مرة أخرى.', true);
     }
   }
-
   id('adel-form').addEventListener('submit', function (event) {
     event.preventDefault();
-    var question = input.value.trim();
+    var message = input.value.trim();
     var topic = currentTopic();
-    if (question) void sendToAdel(question, topic ? 'الدرس الحالي: ' + topic + '\nسؤال الطالب: ' + question : question, true);
+    if (message) void sendToAdel(message, topic ? 'الدرس الحالي: ' + topic + '\nسؤال الطالب: ' + message : message, true);
   });
-
   window.addEventListener('adel:evaluate', function (event) {
     var detail = event.detail;
-    var prompt = 'قيّم حلي لهذا السؤال. اذكر ما صح، وحدد أول خطأ إن وجد، واطرح سؤالًا موجّهًا. أعطني درجة من 10 إذا كانت خطواتي كافية. لا تكشف الحل المرجعي.' +
+    var prompt = 'قيّم حلي لهذا السؤال. قل لي وش الصح، وحدد أول خطوة تحتاج تعديل، وعطني تلميحًا واحدًا بدون ما تكشف الحل كاملًا' +
       '\n\nالسؤال: ' + detail.question + '\n\nحلي: ' + detail.solution;
     show(detail.button);
     void sendToAdel(prompt, prompt, false);
   });
-
   input.addEventListener('keydown', function (event) {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
     event.preventDefault();
