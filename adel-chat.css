@@ -1,0 +1,24 @@
+.adel-home{margin-block:0 1rem}
+.adel-fab{position:fixed;z-index:30;bottom:1rem;inset-inline-start:1rem;border:0;border-radius:999px;background:#214e42;color:#fff;padding:.75rem 1rem;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 6px 20px #142b2933}
+body:has(#screen-login:not([hidden])) .adel-fab{display:none}
+.adel-chat{--adel-bg:#f7faf7;--adel-ink:#18332b;--adel-border:#dce8de;--adel-bubble:#fff;width:min(430px,calc(100% - 2rem));height:min(630px,calc(100dvh - 2rem));color:var(--adel-ink);background:var(--adel-bg);padding:0;border:1px solid var(--adel-border);border-radius:22px;box-shadow:0 18px 65px #10241d55;overflow:hidden;margin:auto}
+.adel-chat[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
+.adel-chat::backdrop{background:#10231f70}
+[data-theme=dark] .adel-chat{--adel-bg:#15251f;--adel-ink:#f1fff6;--adel-border:#39534a;--adel-bubble:#20362f}
+.adel-head{display:flex;gap:.75rem;align-items:center;background:#214e42;color:#fff;padding:1rem}
+.adel-head h2,.adel-head p,.adel-log p,#adel-status{margin:0}
+.adel-head p{font-size:.85rem;color:#e1f5e9}
+.adel-mark{display:grid;place-items:center;width:42px;height:42px;background:#e3f1e7;color:#214e42;border-radius:14px;font-weight:800}
+.adel-head button{margin-inline-start:auto;background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:10px;min-width:44px;min-height:44px;font:inherit;cursor:pointer}
+.adel-log{overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.65rem;min-width:0}
+.adel-log p{max-width:90%;align-self:flex-start;padding:.55rem .75rem;background:var(--adel-bubble);border:1px solid var(--adel-border);border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.adel-log .adel-user{align-self:flex-end;background:#d8efdf;color:#18332b}
+.adel-suggestions{display:flex;gap:.35rem;flex-wrap:wrap;padding:.35rem .8rem}
+.adel-suggestions button{border:1px solid var(--adel-border);background:var(--adel-bubble);color:var(--adel-ink);border-radius:999px;padding:.4rem .65rem;font:inherit;font-size:.84rem;cursor:pointer}
+#adel-form{padding:.65rem .8rem .8rem;border-top:1px solid var(--adel-border)}
+#adel-status{font-size:.8rem;margin-bottom:.3rem}
+.adel-compose{display:flex;gap:.5rem;align-items:stretch}
+.adel-compose textarea{flex:1;min-width:0;resize:none;border:1px solid var(--adel-border);border-radius:12px;background:var(--adel-bubble);color:var(--adel-ink);font:inherit;padding:.45rem}
+.adel-compose button{border:0;border-radius:12px;background:#214e42;color:#fff;padding:0 .8rem;font:inherit;cursor:pointer}
+.adel-compose button:disabled{opacity:.55;cursor:default}
+@media(max-width:480px){.adel-chat{width:calc(100% - 1rem);height:min(620px,calc(100dvh - 1rem))}}

@@ -19,7 +19,7 @@
   #chat-launcher, #chat-panel { right: auto; left: 16px; }
   #chat-panel { max-width: calc(100vw - 32px); }
 </style>
-<style>.agentency-access{padding:1rem;border:1px solid #cfc9f1;border-radius:14px;margin-bottom:1.2rem}.agentency-access p{margin:.7rem 0 0;line-height:1.7}.agentency-access button:disabled{opacity:.65;cursor:wait}</style>
+<link rel="stylesheet" href="adel-chat.css?v=1">
 </head>
 <body>
   <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
@@ -112,10 +112,7 @@
 
       <!-- ===================== الشاشة 2: الرئيسية ===================== -->
       <section id="screen-home" class="screen" aria-labelledby="home-title">
-        <div class="agentency-access">
-          <button id="agentency-open" class="btn btn-primary" type="button" disabled>اسأل المعلّم بالذكاء الاصطناعي</button>
-          <p id="agentency-status" role="status" aria-live="polite">جارٍ تجهيز البوت…</p>
-        </div>
+        <button class="btn btn-primary adel-home" type="button" data-adel-open>اسأل عادل</button>
         <div class="hero">
           <div class="hero-copy">
             <p class="eyebrow">مشروع مهارات التفكير العليا · الفصل الثالث</p>
@@ -328,6 +325,26 @@
   referrerpolicy="strict-origin-when-cross-origin"
   crossorigin="anonymous">
 </script>
-<script src="widget-status.js?v=2"></script>
+
+<button class="adel-fab" type="button" data-adel-open aria-controls="adel-chat">اسأل عادل <span aria-hidden="true">✦</span></button>
+<dialog id="adel-chat" class="adel-chat" dir="rtl" aria-labelledby="adel-title">
+  <header class="adel-head">
+    <span class="adel-mark" aria-hidden="true">ع</span>
+    <div><h2 id="adel-title">عادل</h2><p id="adel-topic">مساعد الرياضيات</p></div>
+    <button type="button" id="adel-close" aria-label="إغلاق دردشة عادل">×</button>
+  </header>
+  <div id="adel-log" class="adel-log" role="log" aria-label="المحادثة">
+    <p class="adel-reply" dir="auto">أهلًا! أنا عادل. اسألني عن فكرة أو أرسل خطوات حلك، وبأساعدك تكتشف الخطوة التالية.</p>
+  </div>
+  <div class="adel-suggestions" id="adel-suggestions" aria-label="أسئلة مقترحة"></div>
+  <form id="adel-form">
+    <p id="adel-status" role="status"></p>
+    <div class="adel-compose">
+      <textarea id="adel-input" rows="2" maxlength="600" aria-label="سؤالك لعادل" placeholder="اكتب سؤالك أو خطوات حلك…" dir="auto"></textarea>
+      <button id="adel-send" type="submit" disabled>إرسال</button>
+    </div>
+  </form>
+</dialog>
+<script src="widget-status.js?v=adel1"></script>
 </body>
 </html>
