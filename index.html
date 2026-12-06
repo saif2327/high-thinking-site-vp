@@ -83,13 +83,6 @@
               </svg>
             </button>
 
-            <button id="btn-settings" class="icon-btn" type="button" aria-label="إعدادات Gemini" title="إعدادات Gemini">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-                <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                <path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.6-1.2-2-3.4-1.9.8a7.6 7.6 0 0 0-2.6-1.5L14 3h-4l-.5 2.2a7.6 7.6 0 0 0-2.6 1.5l-1.9-.8-2 3.4 1.6 1.2a7.7 7.7 0 0 0 0 3l-1.6 1.2 2 3.4 1.9-.8a7.6 7.6 0 0 0 2.6 1.5L10 21h4l.5-2.2a7.6 7.6 0 0 0 2.6-1.5l1.9.8 2-3.4-1.6-1.2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-              </svg>
-            </button>
-
             <button id="btn-home" class="icon-btn" type="button" aria-label="الرئيسية" title="الرئيسية" hidden>
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
                 <path d="M3.5 10.5 12 3.5l8.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -228,38 +221,6 @@
     </footer>
   </div>
 
-  <!-- ===================== إعدادات Gemini ===================== -->
-  <dialog id="settings-dialog" class="modal" aria-labelledby="settings-title">
-    <div class="modal-head">
-      <h2 id="settings-title">إعدادات Gemini</h2>
-      <button id="settings-close" class="icon-btn" type="button" aria-label="إغلاق الإعدادات">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-          <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-      </button>
-    </div>
-
-    <p class="modal-note">المفتاح يبقى في ذاكرة هذه الصفحة فقط، ولا يُحفظ ولا يُرسل إلى أي جهة غير Google Gemini. لا تضع المفتاح في الكود أو على GitHub.</p>
-
-    <label class="field-label" for="settings-key">مفتاح Gemini API</label>
-    <div class="key-row">
-      <input id="settings-key" class="text-input" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…">
-      <button id="toggle-key" class="btn btn-ghost btn-sm" type="button" aria-pressed="false">إظهار</button>
-    </div>
-
-    <label class="field-label" for="settings-model">اسم النموذج</label>
-    <input id="settings-model" class="text-input" type="text" autocomplete="off" spellcheck="false" dir="ltr">
-    <p class="field-help">إن ظهر خطأ «النموذج غير موجود»، عدّل الاسم هنا ثم اضغط حفظ. الافتراضي: <span dir="ltr">gemini-3.8-flash</span>.</p>
-
-    <div class="modal-actions">
-      <button id="btn-save-settings" class="btn btn-primary" type="button">حفظ</button>
-      <button id="btn-test-key" class="btn btn-ghost" type="button">اختبار المفتاح</button>
-    </div>
-
-    <p id="settings-status" class="settings-status" role="status" aria-live="polite"></p>
-    <p class="fineprint">بدون مفتاح يعمل الموقع في وضع احتياطي: يقارن إجابتك النهائية بالحل المخزن ويعطيك تلميحاً، دون درجة تخمينية.</p>
-  </dialog>
-
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <noscript>
@@ -271,7 +232,7 @@
   <script src="math.js"></script>
   <script src="ai-config.js?v=secure1"></script>
   <script src="ai.js?v=secure1"></script>
-  <script src="app.js?v=adel-only"></script>
+  <script src="app.js?v=no-settings"></script>
 <script
   id="agentency-widget-script"
   src="https://agentency.com/js/chatbot-widget.js"

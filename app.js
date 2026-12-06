@@ -715,7 +715,7 @@
       resultHtml = '<div class="result-card" aria-live="polite">' +
         '<div class="result-head"><div><h2>تحليل محلي لإجابتك</h2>' +
           '<p class="field-help">الوضع الاحتياطي — بدون درجة تخمينية</p></div></div>' +
-        '<div class="fallback-note">لا يوجد مفتاح Gemini أو تعذّر الاتصال، لذلك نقارن إجابتك النهائية بالحل المخزن فقط. أضف المفتاح من الإعدادات لتحليل الخطوات.</div>' +
+        '<div class="fallback-note">نقارن إجابتك النهائية بالحل المخزن ونعطيك تلميحًا.</div>' +
         '<div class="result-section ' + (res.verdict ? 'result-ok' : 'result-warn') + '">' +
           '<h3>' + (res.verdict ? '✅ إجابتك النهائية صحيحة' : '⚠️ إجابتك النهائية غير مطابقة') + '</h3>' +
           '<p>' + esc(res.hint) + '</p>' +
@@ -1484,64 +1484,6 @@
     renderMathIn(el);
   }
 
-  /* ---------- الإعدادات ---------- */
-  function initSettings() {
-    var dialog = $('#settings-dialog');
-    var keyInput = $('#settings-key');
-    var modelInput = $('#settings-model');
-    var status = $('#settings-status');
-
-    $('#btn-settings').addEventListener('click', function () {
-      keyInput.value = AI.getKey();
-      modelInput.value = AI.getModel();
-      status.textContent = AI.usesProxy() ? 'الاتصال الآمن مفعّل. يمكنك اختبار الاتصال مباشرة، ومفتاح صاحب المشروع محفوظ على الخادم.' : '';
-      status.className = 'settings-status';
-      keyInput.disabled = AI.usesProxy();
-      modelInput.disabled = AI.usesProxy();
-      dialog.showModal();
-      keyInput.focus();
-    });
-
-    $('#settings-close').addEventListener('click', function () { dialog.close(); });
-
-    dialog.addEventListener('click', function (e) {
-      if (e.target === dialog) dialog.close();
-    });
-
-    $('#toggle-key').addEventListener('click', function () {
-      var btn = $('#toggle-key');
-      var show = keyInput.type === 'password';
-      keyInput.type = show ? 'text' : 'password';
-      btn.textContent = show ? 'إخفاء' : 'إظهار';
-      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
-    });
-
-    $('#btn-save-settings').addEventListener('click', function () {
-      AI.setKey(keyInput.value);
-      AI.setModel(modelInput.value);
-      status.className = 'settings-status ok';
-      status.textContent = AI.usesProxy() ? 'الاتصال الآمن مفعّل.' : AI.hasKey() ? 'تم حفظ المفتاح في ذاكرة الصفحة فقط. النموذج: ' + AI.getModel() : 'تم الحفظ بدون مفتاح؛ سيعمل الموقع بالوضع الاحتياطي.';
-    });
-
-    $('#btn-test-key').addEventListener('click', async function () {
-      AI.setKey(keyInput.value);
-      AI.setModel(modelInput.value);
-      status.className = 'settings-status';
-      status.textContent = 'جارٍ اختبار المفتاح…';
-      setButtonLoading(this, true, 'جارٍ الاختبار…');
-      try {
-        var res = await AI.testKey();
-        status.className = 'settings-status ok';
-        status.textContent = res.message;
-      } catch (err) {
-        status.className = 'settings-status bad';
-        status.textContent = err && err.message ? err.message : 'فشل الاختبار.';
-      } finally {
-        setButtonLoading(this, false);
-      }
-    });
-  }
-
   /* ---------- الوضع الداكن وتغيير الاسم ---------- */
   function initHeader() {
     $('#btn-theme').addEventListener('click', function () {
@@ -1605,7 +1547,6 @@
     initHome();
     initHeader();
     initTabKeys();
-    initSettings();
     renderProgress();
     renderBadges();
 
