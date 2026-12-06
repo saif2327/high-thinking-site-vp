@@ -67,6 +67,7 @@
     lessonTab: 'learn',
     practiceTab: 'mixed',
     drafts: {},
+    adelDrafts: {},
     analyses: {},
     completed: new Set(),
     attempted: new Set(),
@@ -681,6 +682,42 @@
   }
 
   /* ---------- تبويب حلّل تفكيري ---------- */
+  function adelEvaluationForm(item, question, isSolution) {
+    var fieldId = 'adel-answer-' + item.id;
+    var draft = getDraft(item.id);
+    var value = state.adelDrafts[item.id] ?? (isSolution ? '' : [draft.steps, draft.answer].filter(Boolean).join('\n'));
+    return '<form class="adel-evaluation panel" data-adel-item="' + esc(item.id) + '" data-adel-question="' + esc(question) + '">' +
+      '<label class="field-label" for="' + esc(fieldId) + '">اكتب حلك وخطواتك</label>' +
+      '<div class="adel-evaluation-row"><textarea class="text-input" id="' + esc(fieldId) +
+        '" name="solution" rows="3" maxlength="1200" required dir="auto">' + esc(value) + '</textarea>' +
+      '<button class="btn btn-primary" type="submit">قيّم حلي مع عادل</button></div></form>';
+  }
+
+  function initAdelEvaluation() {
+    document.addEventListener('input', function (event) {
+      var field = event.target;
+      if (field.name !== 'solution') return;
+      var form = field.closest('[data-adel-item]');
+      if (form) {
+        // نحفظ مسودة التقييم دون تعديل الإجابة النهائية في الحل المحلي.
+        state.adelDrafts[form.dataset.adelItem] = field.value;
+      }
+    });
+    document.addEventListener('submit', function (event) {
+      var form = event.target;
+      if (!form.matches('[data-adel-item]')) return;
+      event.preventDefault();
+      var field = form.elements.namedItem('solution');
+      var solution = field.value.trim();
+      if (!solution) {toast('اكتب حلك أولاً.');field.focus();return;}
+      window.dispatchEvent(new CustomEvent('adel:evaluate', {detail: {
+        button: form.querySelector('button[type="submit"]'),
+        question: form.dataset.adelQuestion,
+        solution: solution
+      }}));
+    });
+  }
+
   function renderAnalyze(L, selectedId) {
     var el = $('#tab-analyze');
     if (!L) return;
@@ -700,10 +737,10 @@
         dot + 'تمرين ' + esc(ex.num) + '</button>';
     }).join('');
 
+    var ex = L.exercises.find(function (item) {return item.id === chosen;});
     var resultHtml = '';
     var res = state.analyses[chosen];
     if (!res) {
-      var ex = L.exercises.filter(function (x) { return x.id === chosen; })[0];
       resultHtml = '<div class="result-card"><div class="empty-state">' +
         '<span class="empty-icon" aria-hidden="true">✎</span>' +
         '<p>لم تحلل التمرين ' + esc(ex.num) + ' بعد.</p>' +
@@ -744,8 +781,10 @@
     el.innerHTML = '<div class="analysis-layout">' +
       '<div class="panel"><h2>اختر تمريناً</h2><div class="chip-row">' + chips + '</div>' +
       '<p class="field-help" style="margin-top:8px">النقطة الخضراء تعني أن التحليل وجد الخطوات جيدة، والصفراء تحتاج مراجعة.</p></div>' +
-      resultHtml +
+      '<div><div class="math-block">' + mathSpan(ex.promptTex, ex.prompt) + '</div>' +
+        adelEvaluationForm(ex, ex.label + ': ' + ex.prompt, false) + resultHtml + '</div>' +
     '</div>';
+    renderMathIn(el);
 
     if (el.dataset.bound !== '1') {
       el.dataset.bound = '1';
@@ -1477,8 +1516,9 @@
             '<div class="solution-q">' + esc(s.question) +
               (s.questionTex ? ' <span class="math" dir="ltr" data-tex="' + esc(s.questionTex) + '">' + esc(texToPlain(s.questionTex)) + '</span>' : '') +
             '</div>' +
-            '<ol class="numbered">' + s.steps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join('') + '</ol>' +
-            '<div class="solution-answer">الجواب: ' + esc(s.answer) + '</div>' +
+            adelEvaluationForm(s, s.tag + '، ' + s.question + (s.questionTex ? ' ' + texToPlain(s.questionTex) : ''), true) +
+            '<details><summary>عرض الحل المرجعي</summary><ol class="numbered">' + s.steps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join('') + '</ol>' +
+            '<div class="solution-answer">الجواب: ' + esc(s.answer) + '</div></details>' +
           '</div></details>';
       }).join('') + '</div>';
     renderMathIn(el);
@@ -1544,6 +1584,7 @@
   function init() {
     collectBookSignatures();
     initLogin();
+    initAdelEvaluation();
     initHome();
     initHeader();
     initTabKeys();

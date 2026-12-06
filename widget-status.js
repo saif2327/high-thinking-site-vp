@@ -67,7 +67,7 @@
     if (!pending) return;
     clearTimeout(pending.timer);
     if (restore) {
-      if (!input.value) input.value = pending.text;
+      if (pending.restoreComposer && !input.value) input.value = pending.text;
       pending.bubble.remove();
     }
     pending = null;
@@ -105,31 +105,46 @@
       ? 'بلغت المحادثة حد الاستخدام. جرّب لاحقًا.'
       : 'تعذّر الحصول على رد. سؤالك محفوظ في خانة الكتابة.', true);
   });
-  id('adel-form').addEventListener('submit', async function (event) {
-    event.preventDefault();
-    var question = input.value.trim();
-    if (!question || !ready || pending || !window.AgentencyWidget) return;
-    var topic = currentTopic();
+  async function sendToAdel(question, prompt, restoreComposer) {
+    if (pending) {update('انتظر رد عادل على الرسالة الأولى، ثم أعد الإرسال.');return;}
+    if (!ready || !window.AgentencyWidget) {update('دردشة عادل غير جاهزة الآن. حاول الإرسال مرة أخرى بعد قليل.');return;}
+    if (prompt.length > 2000) {update('الحل طويل جدًا. اختصره ثم أعد الإرسال.');return;}
     var widget = window.AgentencyWidget;
     var request = {
       text: question,
+      restoreComposer: restoreComposer,
       bubble: append(question, 'user'),
       timer: setTimeout(function () {
         finish('تأخّر الرد. حاول مرة أخرى بعد قليل.', true);
       }, 45000)
     };
     pending = request;
-    input.value = '';
+    if (restoreComposer) input.value = '';
     update('عادل يكتب…');
     try {
-      var prompt = topic ? 'الدرس الحالي: ' + topic + '\nسؤال الطالب: ' + question : question;
       if (!await widget.sendMessage(prompt, {open: false}) && pending === request) {
         finish('تعذّر إرسال السؤال الآن. حاول مرة أخرى.', true);
       }
     } catch (error) {
       if (pending === request) finish('انقطع الاتصال. حاول مرة أخرى.', true);
     }
+  }
+
+  id('adel-form').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var question = input.value.trim();
+    var topic = currentTopic();
+    if (question) void sendToAdel(question, topic ? 'الدرس الحالي: ' + topic + '\nسؤال الطالب: ' + question : question, true);
   });
+
+  window.addEventListener('adel:evaluate', function (event) {
+    var detail = event.detail;
+    var prompt = 'قيّم حلي لهذا السؤال. اذكر ما صح، وحدد أول خطأ إن وجد، واطرح سؤالًا موجّهًا. أعطني درجة من 10 إذا كانت خطواتي كافية. لا تكشف الحل المرجعي.' +
+      '\n\nالسؤال: ' + detail.question + '\n\nحلي: ' + detail.solution;
+    show(detail.button);
+    void sendToAdel(prompt, prompt, false);
+  });
+
   input.addEventListener('keydown', function (event) {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
     event.preventDefault();
