@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>المعلّم الذكي vp — الأعداد المركبة والقسمة التركيبية</title>
+  <title>المعلّم الذكي | الأعداد المركبة والقسمة التركيبية</title>
   <meta name="description" content="موقع تعليمي لمشروع مهارات التفكير العليا: درس الأعداد المركبة ودرس القسمة التركيبية، مع تحليل خطوات الحل بواسطة الذكاء الاصطناعي.">
   <meta name="theme-color" content="#4b3fd6">
 
@@ -20,6 +20,11 @@
   #chat-panel { max-width: calc(100vw - 32px); }
 </style>
 <link rel="stylesheet" href="adel-chat.css?v=1">
+<style>
+  .teacher-credit {font-weight:700}
+  .teacher-credit-corner {position:absolute;inset-block-start:clamp(0.45rem,2vw,1rem);left:clamp(0.75rem,3vw,2rem);z-index:2;margin:0;font-size:.88rem}
+  .teacher-credit-footer {text-align:left}
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
@@ -35,12 +40,13 @@
       <span class="deco-ring"></span>
     </div>
 
+    <p class="teacher-credit teacher-credit-corner">معلّم المادة عادل الصبحي</p>
     <div class="login-card">
       <div class="login-mark" aria-hidden="true">
         <span dir="ltr">𝑖</span>
       </div>
       <p class="eyebrow">مشروع مهارات التفكير العليا</p>
-      <h1 id="login-title">أهلاً بك في المعلّم الذكي vp</h1>
+      <h1 id="login-title">أهلاً بك في المعلّم الذكي</h1>
       <p class="login-sub">رفيقك في درس الأعداد المركبة والقسمة التركيبية. اكتب خطواتك، ودع المعلّم يسألك بدلاً من أن يجيب.</p>
 
       <form id="login-form" novalidate>
@@ -71,7 +77,7 @@
       <div class="header-inner">
         <div class="brand-cluster">
           <div class="brand-text" dir="rtl">
-            <span class="brand-project">المعلّم الذكي vp</span>
+            <span class="brand-project">المعلّم الذكي</span>
             <span class="brand-owner">سيف الحربي</span>
           </div>
 
@@ -117,7 +123,7 @@
           <div class="hero-copy">
             <p class="eyebrow">مشروع مهارات التفكير العليا · الفصل الثالث</p>
             <h1 id="home-title">أهلاً <span id="home-name">بك</span></h1>
-            <p class="hero-sub">ثلاث محطات قصيرة: تعلّم الفكرة، اكتب خطواتك، ثم دع المعلّم الذكي vp يسألك سؤالاً يفتح لك الطريق.</p>
+            <p class="hero-sub">ثلاث محطات قصيرة: تعلّم الفكرة، اكتب خطواتك، ثم دع المعلّم الذكي يسألك سؤالاً يفتح لك الطريق.</p>
 
             <div class="progress-block">
               <div class="progress-head">
@@ -221,9 +227,9 @@
     </main>
 
     <footer class="site-footer">
-      <p><b>المعلّم الذكي vp</b> — مشروع الطالب سيف الحربي لمادة مهارات التفكير العليا.</p>
+      <p><b>المعلّم الذكي</b> — مشروع الطالب سيف الحربي لمادة مهارات التفكير العليا.</p>
       <p>الرياضيات: الفصل الثالث، الدرسان 3-1 و3-4.</p>
-    <p><a href="lessons-text.html">اقرأ محتوى الدروس كنص</a></p>
+      <p class="teacher-credit teacher-credit-footer">معلّم المادة عادل الصبحي</p>
     </footer>
   </div>
 
